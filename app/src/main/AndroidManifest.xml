@@ -105,6 +105,8 @@
             android:name=".ui.PlaySettingsActivity" />
         <activity
             android:name=".ui.PreferenceSettingsActivity" />
+        <activity
+            android:name=".ui.BackupRestoreActivity" />
 
         <service
             android:name=".dlna.DLNACastService"

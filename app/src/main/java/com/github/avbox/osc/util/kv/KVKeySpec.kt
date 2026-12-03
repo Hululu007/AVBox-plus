@@ -66,6 +66,10 @@ class KVKeySpec : KVDecoder.TypeRegistry {
             register(KVKeys.TMDB_API_KEY, "")
             register(KVKeys.TMDB_API_BASE, "")
             register(KVKeys.TMDB_IMAGE_BASE, "")
+            register(KVKeys.WEBDAV_URL, "")
+            register(KVKeys.WEBDAV_USER, "")
+            register(KVKeys.WEBDAV_PASSWORD, "")
+            register(KVKeys.WEBDAV_DIR, KVKeys.WEBDAV_DIR_DEFAULT)
 
             register(KVKeys.PLAY_TYPE, 0)
             register(KVKeys.PLAY_RENDER, 0)
@@ -125,6 +129,7 @@ class KVKeySpec : KVDecoder.TypeRegistry {
             register(KVKeys.LIQUID_GLASS_DISPERSION, false)
             register(KVKeys.THEME_PURE_BLACK, false)
             register(KVKeys.TMDB_ENABLE, false)
+            register(KVKeys.WEBDAV_AUTO_CLEAN, KVKeys.WEBDAV_AUTO_CLEAN_DEFAULT)
 
             register(KVKeys.LIQUID_GLASS_BLUR, 0f)
             register(KVKeys.LIQUID_GLASS_DISTORTION, 0f)

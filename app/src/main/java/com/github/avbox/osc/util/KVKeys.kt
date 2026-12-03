@@ -130,4 +130,15 @@ object KVKeys {
     const val TMDB_IMAGE_BASE = "tmdb_image_base"
     const val TMDB_API_BASE_DEFAULT = "https://api.tmdb.org"
     const val TMDB_IMAGE_BASE_DEFAULT = "https://images.tmdb.org/t/p"
+
+    /** WebDAV 备份相关键统一前缀，整包备份时整体排除，避免恢复覆盖当前设备的凭据。 */
+    const val WEBDAV_PREFIX = "webdav_"
+    const val WEBDAV_URL = "webdav_url"
+    const val WEBDAV_USER = "webdav_user"
+    const val WEBDAV_PASSWORD = "webdav_password"
+    const val WEBDAV_DIR = "webdav_dir"
+    const val WEBDAV_AUTO_CLEAN = "webdav_auto_clean"
+    const val WEBDAV_DIR_DEFAULT = "AVBox"
+    const val WEBDAV_AUTO_CLEAN_DEFAULT = true
+    const val WEBDAV_KEEP_COUNT = 10
 }

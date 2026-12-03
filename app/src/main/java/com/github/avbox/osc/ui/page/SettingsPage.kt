@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.avbox.osc.R
 import com.github.avbox.osc.net.HttpClients
+import com.github.avbox.osc.ui.BackupRestoreActivity
 import com.github.avbox.osc.ui.ConfigManageActivity
 import com.github.avbox.osc.ui.PlaySettingsActivity
 import com.github.avbox.osc.ui.PreferenceSettingsActivity
@@ -78,33 +79,6 @@ fun SettingsPage(
     val context = LocalContext.current
     val versionName = remember { DefaultConfig.appVersionName(context) ?: "" }
     var aboutSheet by remember { mutableStateOf(false) }
-    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
-    var showRestoreConfirm by remember { mutableStateOf(false) }
-
-    val backupFileName = remember {
-        "avbox-backup-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".zip"
-    }
-    val backupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip")
-    ) { uri ->
-        if (uri != null) {
-            vm.backupTo(context, uri) { ok ->
-                Toast.makeText(
-                    context,
-                    context.getString(if (ok) R.string.toast_backup_success else R.string.toast_backup_failed),
-                    Toast.LENGTH_LONG,
-                ).show()
-            }
-        }
-    }
-    val restoreLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            pendingRestoreUri = uri
-            showRestoreConfirm = true
-        }
-    }
 
     val listState = rememberScrollState()
 
@@ -238,18 +212,10 @@ fun SettingsPage(
                 }
                 SettingsCard(SettingsCardPosition.MIDDLE) {
                     SettingsRow(
-                        title = stringResource(R.string.settings_backup),
-                        subtitle = stringResource(R.string.settings_backup_subtitle),
+                        title = stringResource(R.string.backup_restore_title),
+                        subtitle = stringResource(R.string.backup_restore_subtitle),
                         iconRes = R.drawable.ic_settings_backup,
-                        onClick = { backupLauncher.launch(backupFileName) },
-                    )
-                }
-                SettingsCard(SettingsCardPosition.MIDDLE) {
-                    SettingsRow(
-                        title = stringResource(R.string.settings_restore),
-                        subtitle = stringResource(R.string.settings_restore_subtitle),
-                        iconRes = R.drawable.ic_settings_restore,
-                        onClick = { restoreLauncher.launch(BACKUP_MIME_TYPES) },
+                        onClick = { BackupRestoreActivity.start(context) },
                     )
                 }
                 SettingsCard(SettingsCardPosition.LAST) {
@@ -292,52 +258,6 @@ fun SettingsPage(
         }
     }
 
-    if (showRestoreConfirm) {
-        AVBoxAlertDialog(
-            onDismissRequest = {
-                showRestoreConfirm = false
-                pendingRestoreUri = null
-            },
-            title = { Text(stringResource(R.string.settings_restore)) },
-            text = { Text(stringResource(R.string.settings_restore_confirm_text)) },
-            dismissButton = {
-                TextButton(onClick = {
-                    showRestoreConfirm = false
-                    pendingRestoreUri = null
-                }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showRestoreConfirm = false
-                    val uri = pendingRestoreUri
-                    pendingRestoreUri = null
-                    if (uri != null) {
-                        vm.restoreFrom(context, uri) { ok ->
-                            if (ok) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.toast_restore_success),
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                                restartApplication(context)
-                            } else {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.toast_restore_failed),
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        }
-                    }
-                }) {
-                    Text(stringResource(R.string.common_confirm))
-                }
-            },
-        )
-    }
-
     if (aboutSheet) {
         AboutSheet(versionName = versionName, onDismiss = { aboutSheet = false })
     }
@@ -378,26 +298,6 @@ private fun AboutSheet(versionName: String, onDismiss: () -> Unit) {
 private const val AboutSheetHeightFraction = 0.72f
 
 private const val GITHUB_REPO_URL = "https://github.com/ztff/AVBox"
-
-private val BACKUP_MIME_TYPES = arrayOf("application/zip", "application/octet-stream", "*/*")
-
-private const val RESTART_DELAY_MS = 800L
-
-/** 恢复数据后需要新进程才能让 KV / 数据库重新加载，这里重启到首页再结束当前进程。 */
-private fun restartApplication(context: Context) {
-    try {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            context.startActivity(intent)
-        }
-    } catch (e: Exception) {
-        // 启动失败时仅结束进程，用户手动再打开即可
-    }
-    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-        android.os.Process.killProcess(android.os.Process.myPid())
-    }, RESTART_DELAY_MS)
-}
 
 private fun openExternalUrl(context: Context, url: String) {
     try {

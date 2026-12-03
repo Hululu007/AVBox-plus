@@ -5,6 +5,7 @@ import android.content.Context
 import com.github.avbox.osc.io.FileUtils
 import com.github.avbox.osc.util.DefaultConfig
 import com.github.avbox.osc.util.KV
+import com.github.avbox.osc.util.KVKeys
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 
@@ -12,13 +13,14 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
  * 整包备份与恢复。
  *
- * 备份内容：KV 全量键值（源配置、设置项、订阅列表等） + Room 数据库（收藏、历史、追剧） + 本地源目录。
+ * 备份内容：KV 键值（源配置、设置项、订阅列表等，WebDAV 凭据除外） + Room 数据库（收藏、历史、追剧） + 本地源目录。
  * 产物是单个 zip，内部结构：
  *   meta.json   备份元信息
  *   kv.json     键 -> 已编码字符串
@@ -63,6 +65,17 @@ object BackupManager {
         }
     }
 
+    /** 把当前数据写入 [file]，成功返回 true。 */
+    @JvmStatic
+    fun backupTo(context: Context, file: File): Boolean {
+        return try {
+            file.parentFile?.mkdirs()
+            file.outputStream().use { backup(context, it) }
+        } catch (e: Throwable) {
+            false
+        }
+    }
+
     /** 从 [input] 读取备份并覆盖当前数据，成功返回 true。调用方需在成功后重启进程。 */
     @JvmStatic
     fun restore(context: Context, input: InputStream): Boolean {
@@ -84,7 +97,7 @@ object BackupManager {
             val hasConfig = configStaging.isDirectory
 
             // 校验全部通过后再落盘，避免中途失败留下半个状态
-            KV.importAll(kvValues)
+            KV.importAll(kvValues, KVKeys.WEBDAV_PREFIX)
             if (hasDb) AppDataManager.restore(dbFile)
             if (hasConfig) replaceConfigDir(configStaging)
 
@@ -92,6 +105,33 @@ object BackupManager {
             true
         } catch (e: Throwable) {
             FileUtils.recursiveDelete(staging)
+            false
+        }
+    }
+
+    /** 从 [file] 读取备份并覆盖当前数据，成功返回 true。 */
+    @JvmStatic
+    fun restoreFrom(context: Context, file: File): Boolean {
+        return try {
+            file.inputStream().use { restore(context, it) }
+        } catch (e: Throwable) {
+            false
+        }
+    }
+
+    /** 只读 meta.json 判断 [file] 是否本应用产出的备份，用于恢复前的快速校验。 */
+    @JvmStatic
+    fun hasBackupMark(file: File): Boolean {
+        return try {
+            ZipFile(file).use { zip ->
+                val entry = zip.getEntry(ENTRY_META) ?: return false
+                val text = zip.getInputStream(entry).use { input ->
+                    String(input.readBytes(), Charsets.UTF_8)
+                }
+                val meta = gson.fromJson(text, Meta::class.java)
+                meta != null && meta.app == APP_MARK && meta.schema <= SCHEMA_VERSION
+            }
+        } catch (e: Throwable) {
             false
         }
     }
@@ -109,8 +149,10 @@ object BackupManager {
     }
 
     private fun writeKv(zip: ZipOutputStream) {
+        // WebDAV 凭据绑定本机 Keystore，既不该跨设备迁移，也不该在恢复时覆盖当前配置
+        val values = KV.exportAll().filterKeys { !it.startsWith(KVKeys.WEBDAV_PREFIX) }
         zip.putNextEntry(ZipEntry(ENTRY_KV))
-        zip.write(gson.toJson(KV.exportAll()).toByteArray(Charsets.UTF_8))
+        zip.write(gson.toJson(values).toByteArray(Charsets.UTF_8))
         zip.closeEntry()
     }
 

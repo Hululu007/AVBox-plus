@@ -101,10 +101,39 @@ object KV {
     /** 用备份内容整体覆盖当前键值，用于恢复。 */
     @JvmStatic
     fun importAll(values: Map<String, String>): Boolean {
+        return importAll(values, null)
+    }
+
+    /**
+     * 用备份内容整体覆盖当前键值。
+     *
+     * [preservePrefix] 非空时，先把当前以该前缀开头的键值原样留存，覆盖完成后再写回，
+     * 用于恢复备份时保护不随包迁移的本机配置（如 WebDAV 凭据）。
+     */
+    @JvmStatic
+    fun importAll(values: Map<String, String>, preservePrefix: String?): Boolean {
         val instance = requireStore()
+        val preserved = LinkedHashMap<String, String>()
+        if (!preservePrefix.isNullOrEmpty()) {
+            val current = instance.allKeys()
+            if (current != null) {
+                for (key in current) {
+                    if (key == null || !key.startsWith(preservePrefix)) continue
+                    val raw = try {
+                        instance.decodeString(key)
+                    } catch (e: Throwable) {
+                        null
+                    }
+                    if (raw != null) preserved[key] = raw
+                }
+            }
+        }
         instance.clearAll()
         var ok = true
         for ((key, raw) in values) {
+            if (!instance.encode(key, raw)) ok = false
+        }
+        for ((key, raw) in preserved) {
             if (!instance.encode(key, raw)) ok = false
         }
         instance.sync()

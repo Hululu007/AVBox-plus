@@ -2,7 +2,7 @@
 >
 > - 来源：[XiaochangXu/AVBox](https://github.com/XiaochangXu/AVBox)（上游已归档，不再更新）
 > - 基线：commit `a6da734`（tag `v1.4.0`，含此前的 547 个提交历史）
-> - 下载：[Releases](https://github.com/ztff/AVBox/releases)（当前 v1.3.1，独立签名，可与官方版并存安装）
+> - 下载：[Releases](https://github.com/ztff/AVBox/releases)（当前 v1.3.2，独立签名，可与官方版并存安装）
 > - 本仓库的改动由 fork 维护者自行承担，与原作者无关；上游修复不会自动同步到此
 > - 许可：AGPL-3.0，二次分发或以网络服务形式提供时，需按同一许可证公开修改后的源代码
 
