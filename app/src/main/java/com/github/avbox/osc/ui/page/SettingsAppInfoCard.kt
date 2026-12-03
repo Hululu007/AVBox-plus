@@ -1,6 +1,7 @@
 package com.github.avbox.osc.ui.page
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,12 @@ private val AppBadgeSize = 76.dp
 
 private const val AppIconGlyphScale = 1.26f
 
+private const val BadgeScrimAlpha = 0.12f
+
+private const val PillScrimAlpha = 0.05f
+
+private const val PillOutlineAlpha = 0.20f
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AppInfoHeaderCard(versionName: String) {
@@ -55,7 +62,7 @@ internal fun AppInfoHeaderCard(versionName: String) {
                 modifier = Modifier
                     .size(AppBadgeSize)
                     .clip(MaterialShapes.Cookie12Sided.toShape())
-                    .background(scheme.surfaceBright),
+                    .background(contentColor.copy(alpha = BadgeScrimAlpha)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -70,7 +77,7 @@ internal fun AppInfoHeaderCard(versionName: String) {
             Spacer(Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "AudioVideoBox",
+                    text = stringResource(R.string.settings_app_brand),
                     style = MaterialTheme.typography.headlineMedium,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
@@ -79,7 +86,7 @@ internal fun AppInfoHeaderCard(versionName: String) {
                 Text(
                     text = stringResource(R.string.settings_app_tagline),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor.copy(alpha = 0.75f),
+                    color = contentColor.copy(alpha = 0.85f),
                 )
             }
         }
@@ -89,13 +96,13 @@ internal fun AppInfoHeaderCard(versionName: String) {
 
 @Composable
 private fun VersionPill(versionText: String) {
-    val scheme = MaterialTheme.colorScheme
-    val contentColor = scheme.onPrimaryContainer
+    val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(VersionPillShape)
-            .background(scheme.surfaceContainerLow)
+            .border(1.dp, contentColor.copy(alpha = PillOutlineAlpha), VersionPillShape)
+            .background(contentColor.copy(alpha = PillScrimAlpha))
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -110,7 +117,7 @@ private fun VersionPill(versionText: String) {
             Text(
                 text = stringResource(R.string.settings_app_version),
                 style = MaterialTheme.typography.bodyMedium,
-                color = contentColor.copy(alpha = 0.75f),
+                color = contentColor.copy(alpha = 0.85f),
             )
             Text(
                 text = versionText,

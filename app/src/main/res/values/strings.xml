@@ -477,14 +477,24 @@
     <string name="settings_clear_cache">清除缓存</string>
     <string name="settings_clear_cache_subtitle">清理应用的使用缓存</string>
     <string name="settings_clear_cache_confirm_text">将清理图片与播放缓存，并连带清除 TMDB 海报缓存，下次浏览时重新获取。</string>
+    <string name="settings_backup">备份数据</string>
+    <string name="settings_backup_subtitle">导出源配置、收藏与历史记录</string>
+    <string name="settings_restore">恢复数据</string>
+    <string name="settings_restore_subtitle">从备份文件还原全部数据</string>
+    <string name="settings_restore_confirm_text">将用备份文件覆盖当前的设置、源配置、收藏与播放记录，完成后应用会自动重启。是否继续？</string>
+    <string name="toast_backup_success">备份已完成</string>
+    <string name="toast_backup_failed">备份失败</string>
+    <string name="toast_restore_success">恢复成功，应用即将重启</string>
+    <string name="toast_restore_failed">恢复失败，备份文件无效或已损坏</string>
     <string name="settings_doh_subtitle">安全DNS</string>
     <string name="settings_about">关于</string>
     <string name="settings_about_subtitle">查看详细信息</string>
     <string name="settings_about_version">版本 v%1$s</string>
-    <string name="settings_about_disclaimer">本软件只提供聚合展示功能，所有资源均来自互联网，软件不参与任何内置、制作、上传、储存、下载等内容，也不接受任何捐赠、打赏、付费等谋利行为，软件仅供开源学习参考，请于安装后24小时内删除。\n\n打包分发请保留出处\nhttps://github.com/CatVodTVOfficial/TVBoxOSC\nhttps://github.com/q215613905/TVBoxOS</string>
+    <string name="settings_about_disclaimer">本软件只提供聚合展示功能，所有资源均来自互联网，软件不参与任何内置、制作、上传、储存、下载等内容，也不接受任何捐赠、打赏、付费等谋利行为，软件仅供开源学习参考，请于安装后24小时内删除。\n\n本项目基于 XiaochangXu/AVBox（上游已归档）继续维护，遵循 AGPL-3.0 许可。\n\n打包分发请保留出处\nhttps://github.com/ztff/AVBox\nhttps://github.com/XiaochangXu/AVBox\nhttps://github.com/CatVodTVOfficial/TVBoxOSC\nhttps://github.com/q215613905/TVBoxOS</string>
     <string name="settings_github">访问 GitHub 仓库</string>
     <string name="settings_github_subtitle">访问项目源代码仓库</string>
     <string name="settings_app_tagline">一款开源的视频播放器</string>
+    <string name="settings_app_brand">AudioVideoBox</string>
     <string name="settings_app_version">应用版本</string>
 
     <string name="settings_preference_title">偏好设置</string>

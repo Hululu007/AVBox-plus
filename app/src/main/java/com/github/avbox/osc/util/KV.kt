@@ -74,6 +74,43 @@ object KV {
         return matched
     }
 
+    @JvmStatic
+    fun sync() {
+        store?.sync()
+    }
+
+    /** 导出全部键值（已编码的原始字符串），用于整包备份。 */
+    @JvmStatic
+    fun exportAll(): Map<String, String> {
+        val instance = requireStore()
+        val result = LinkedHashMap<String, String>()
+        val all = instance.allKeys() ?: return result
+        for (key in all) {
+            if (key == null) continue
+            val raw = try {
+                instance.decodeString(key)
+            } catch (e: Throwable) {
+                AppLog.e("echo-kv export-failed key=" + key + " " + e.message)
+                null
+            }
+            if (raw != null) result[key] = raw
+        }
+        return result
+    }
+
+    /** 用备份内容整体覆盖当前键值，用于恢复。 */
+    @JvmStatic
+    fun importAll(values: Map<String, String>): Boolean {
+        val instance = requireStore()
+        instance.clearAll()
+        var ok = true
+        for ((key, raw) in values) {
+            if (!instance.encode(key, raw)) ok = false
+        }
+        instance.sync()
+        return ok
+    }
+
     private fun requireStore(): MMKV {
         val instance = store
         if (instance == null) throw IllegalStateException("KV.init(Context) 未调用") // i18n: keep(异常消息)

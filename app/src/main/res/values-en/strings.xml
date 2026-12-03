@@ -477,14 +477,24 @@
     <string name="settings_clear_cache">Clear Cache</string>
     <string name="settings_clear_cache_subtitle">Clear the app usage cache</string>
     <string name="settings_clear_cache_confirm_text">Clears image and playback caches, including the TMDB poster cache. Posters are re-fetched as you browse.</string>
+    <string name="settings_backup">Back Up Data</string>
+    <string name="settings_backup_subtitle">Export sources, favorites and history</string>
+    <string name="settings_restore">Restore Data</string>
+    <string name="settings_restore_subtitle">Restore everything from a backup file</string>
+    <string name="settings_restore_confirm_text">This will overwrite current settings, sources, favorites and playback history, then restart the app. Continue?</string>
+    <string name="toast_backup_success">Backup completed</string>
+    <string name="toast_backup_failed">Backup failed</string>
+    <string name="toast_restore_success">Restore completed, restarting</string>
+    <string name="toast_restore_failed">Restore failed, the backup file is invalid or corrupted</string>
     <string name="settings_doh_subtitle">Secure DNS</string>
     <string name="settings_about">About</string>
     <string name="settings_about_subtitle">View details</string>
     <string name="settings_about_version">Version v%1$s</string>
-    <string name="settings_about_disclaimer">This app only aggregates and displays content from the internet. It does not host, create, upload, store, or download any content, and accepts no donations, tips, or payments. It is provided for open-source learning purposes only; please uninstall it within 24 hours of installation.\n\nKeep the credits when redistributing\nhttps://github.com/CatVodTVOfficial/TVBoxOSC\nhttps://github.com/q215613905/TVBoxOS</string>
+    <string name="settings_about_disclaimer">This app only aggregates and displays content from the internet. It does not host, create, upload, store, or download any content, and accepts no donations, tips, or payments. It is provided for open-source learning purposes only; please uninstall it within 24 hours of installation.\n\nThis project continues from XiaochangXu/AVBox (upstream archived) and is licensed under AGPL-3.0.\n\nKeep the credits when redistributing\nhttps://github.com/ztff/AVBox\nhttps://github.com/XiaochangXu/AVBox\nhttps://github.com/CatVodTVOfficial/TVBoxOSC\nhttps://github.com/q215613905/TVBoxOS</string>
     <string name="settings_github">Visit GitHub Repository</string>
     <string name="settings_github_subtitle">Open the project source repository</string>
     <string name="settings_app_tagline">Open-source video player</string>
+    <string name="settings_app_brand">AudioVideoBox</string>
     <string name="settings_app_version">App version</string>
 
     <string name="settings_preference_title">Preferences</string>

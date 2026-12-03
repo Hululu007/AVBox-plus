@@ -5,8 +5,9 @@ package com.github.avbox.osc.ui.page
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.SystemClock
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +26,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,12 +37,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.avbox.osc.R
-import com.github.avbox.osc.io.FileUtils
 import com.github.avbox.osc.net.HttpClients
 import com.github.avbox.osc.ui.ConfigManageActivity
 import com.github.avbox.osc.ui.PlaySettingsActivity
@@ -61,79 +59,9 @@ import com.github.avbox.osc.util.DefaultConfig
 import com.github.avbox.osc.util.HistoryHelper
 import com.github.avbox.osc.util.SearchSettingsState
 import com.github.avbox.osc.util.SpiderStorageNotice
-import com.github.avbox.osc.api.TmdbPoster
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-
-private const val CACHE_SIZE_REFRESH_MIN_INTERVAL_MS = 60_000L
-
-data class SettingsState(
-    val cacheSizeText: String = "",
-)
-
-class SettingsViewModel : ViewModel() {
-    private var cacheSizeText: String = ""
-    private var cacheSizeRefreshedAt = 0L
-
-    private val _state = mutableStateOf(loadState())
-
-    init {
-        refresh()
-    }
-
-    val state: androidx.compose.runtime.State<SettingsState> = _state
-
-    fun refresh() {
-        UiSettingsState.reload()
-        _state.value = loadState()
-        refreshCacheSize()
-    }
-
-    fun refreshState() {
-        UiSettingsState.reload()
-        _state.value = loadState()
-    }
-
-    fun refreshCacheSize() {
-        cacheSizeRefreshedAt = SystemClock.elapsedRealtime()
-        viewModelScope.launch {
-            val text = withContext(Dispatchers.IO) { cacheSizeText() }
-            applyCacheSizeText(text)
-        }
-    }
-
-    fun refreshCacheSizeIfStale() {
-        if (SystemClock.elapsedRealtime() - cacheSizeRefreshedAt < CACHE_SIZE_REFRESH_MIN_INTERVAL_MS) return
-        refreshCacheSize()
-    }
-
-    fun clearCache(onCleared: () -> Unit = {}) {
-        viewModelScope.launch {
-            val text = withContext(Dispatchers.IO) {
-                FileUtils.clearCache()
-                TmdbPoster.clearCachedPosters()
-                cacheSizeText()
-            }
-            applyCacheSizeText(text)
-            onCleared()
-        }
-    }
-
-    private fun cacheSizeText(): String =
-        FileUtils.formatCacheSize(FileUtils.cacheSize())
-
-    private fun applyCacheSizeText(text: String) {
-        if (text != cacheSizeText) {
-            cacheSizeText = text
-            _state.value = _state.value.copy(cacheSizeText = text)
-        }
-    }
-
-    private fun loadState(): SettingsState = SettingsState(
-        cacheSizeText = cacheSizeText,
-    )
-}
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun SettingsPage(
@@ -150,6 +78,33 @@ fun SettingsPage(
     val context = LocalContext.current
     val versionName = remember { DefaultConfig.appVersionName(context) ?: "" }
     var aboutSheet by remember { mutableStateOf(false) }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var showRestoreConfirm by remember { mutableStateOf(false) }
+
+    val backupFileName = remember {
+        "avbox-backup-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".zip"
+    }
+    val backupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri != null) {
+            vm.backupTo(context, uri) { ok ->
+                Toast.makeText(
+                    context,
+                    context.getString(if (ok) R.string.toast_backup_success else R.string.toast_backup_failed),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            pendingRestoreUri = uri
+            showRestoreConfirm = true
+        }
+    }
 
     val listState = rememberScrollState()
 
@@ -281,6 +236,22 @@ fun SettingsPage(
                         )
                     }
                 }
+                SettingsCard(SettingsCardPosition.MIDDLE) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_backup),
+                        subtitle = stringResource(R.string.settings_backup_subtitle),
+                        iconRes = R.drawable.ic_settings_backup,
+                        onClick = { backupLauncher.launch(backupFileName) },
+                    )
+                }
+                SettingsCard(SettingsCardPosition.MIDDLE) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_restore),
+                        subtitle = stringResource(R.string.settings_restore_subtitle),
+                        iconRes = R.drawable.ic_settings_restore,
+                        onClick = { restoreLauncher.launch(BACKUP_MIME_TYPES) },
+                    )
+                }
                 SettingsCard(SettingsCardPosition.LAST) {
                     val uiConfig = UiSettingsState.config
                     SettingsOptionMenuRow(
@@ -321,6 +292,52 @@ fun SettingsPage(
         }
     }
 
+    if (showRestoreConfirm) {
+        AVBoxAlertDialog(
+            onDismissRequest = {
+                showRestoreConfirm = false
+                pendingRestoreUri = null
+            },
+            title = { Text(stringResource(R.string.settings_restore)) },
+            text = { Text(stringResource(R.string.settings_restore_confirm_text)) },
+            dismissButton = {
+                TextButton(onClick = {
+                    showRestoreConfirm = false
+                    pendingRestoreUri = null
+                }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showRestoreConfirm = false
+                    val uri = pendingRestoreUri
+                    pendingRestoreUri = null
+                    if (uri != null) {
+                        vm.restoreFrom(context, uri) { ok ->
+                            if (ok) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_restore_success),
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                                restartApplication(context)
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_restore_failed),
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        }
+                    }
+                }) {
+                    Text(stringResource(R.string.common_confirm))
+                }
+            },
+        )
+    }
+
     if (aboutSheet) {
         AboutSheet(versionName = versionName, onDismiss = { aboutSheet = false })
     }
@@ -337,6 +354,7 @@ private fun AboutSheet(versionName: String, onDismiss: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 16.dp),
         ) {
@@ -357,9 +375,29 @@ private fun AboutSheet(versionName: String, onDismiss: () -> Unit) {
     }
 }
 
-private const val AboutSheetHeightFraction = 0.6f
+private const val AboutSheetHeightFraction = 0.72f
 
-private const val GITHUB_REPO_URL = "https://github.com/XiaochangXu/AVBox"
+private const val GITHUB_REPO_URL = "https://github.com/ztff/AVBox"
+
+private val BACKUP_MIME_TYPES = arrayOf("application/zip", "application/octet-stream", "*/*")
+
+private const val RESTART_DELAY_MS = 800L
+
+/** 恢复数据后需要新进程才能让 KV / 数据库重新加载，这里重启到首页再结束当前进程。 */
+private fun restartApplication(context: Context) {
+    try {
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            context.startActivity(intent)
+        }
+    } catch (e: Exception) {
+        // 启动失败时仅结束进程，用户手动再打开即可
+    }
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        android.os.Process.killProcess(android.os.Process.myPid())
+    }, RESTART_DELAY_MS)
+}
 
 private fun openExternalUrl(context: Context, url: String) {
     try {

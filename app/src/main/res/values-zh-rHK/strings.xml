@@ -11,7 +11,7 @@
     <string name="home_load_partial_timeout">部分內容載入超時，可下拉重新整理重試</string>
     <string name="toast_network_error">網絡錯誤</string>
     <string name="thunder_error_network_refused">拒絕的網絡連接</string>
-    <string name="settings_about_disclaimer">本軟件僅提供聚合展示功能，所有資源均來自互聯網，軟件不參與任何內建、製作、上傳、儲存、下載等內容，也不接受任何捐贈、打賞、付費等謀利行為，軟件僅供開源學習參考，請於安裝後24小時內刪除。\n\n打包分發請保留出處\nhttps://github.com/CatVodTVOfficial/TVBoxOSC\nhttps://github.com/q215613905/TVBoxOS</string>
+    <string name="settings_about_disclaimer">本軟件僅提供聚合展示功能，所有資源均來自互聯網，軟件不參與任何內建、製作、上傳、儲存、下載等內容，也不接受任何捐贈、打賞、付費等謀利行為，軟件僅供開源學習參考，請於安裝後24小時內刪除。\n\n本專案基於 XiaochangXu/AVBox（上游已封存）繼續維護，遵循 AGPL-3.0 授權。\n\n打包分發請保留出處\nhttps://github.com/ztff/AVBox\nhttps://github.com/XiaochangXu/AVBox\nhttps://github.com/CatVodTVOfficial/TVBoxOSC\nhttps://github.com/q215613905/TVBoxOS</string>
     <string name="preload_play_cache">邊播邊緩存</string>
     <string name="preload_cache_size">緩存容量</string>
     <string name="settings_clear_cache">清除緩存</string>
@@ -50,6 +50,7 @@
     <string name="settings_github">訪問 GitHub 儲存庫</string>
     <string name="settings_github_subtitle">訪問項目原始碼儲存庫</string>
     <string name="settings_app_tagline">一款開源的視頻播放器</string>
+    <string name="settings_app_brand">AudioVideoBox</string>
     <string name="player_rotate_portrait">旋轉到縱向</string>
     <string name="toast_local_config_read_failed">讀取本地設定失敗</string>
     <string name="toast_local_source_unreadable">本地源檔案讀不到\n請開啟「所有檔案存取」後重試（或重新匯入本地源）</string>
