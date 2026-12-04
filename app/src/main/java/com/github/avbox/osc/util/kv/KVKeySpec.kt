@@ -130,6 +130,7 @@ class KVKeySpec : KVDecoder.TypeRegistry {
             register(KVKeys.THEME_PURE_BLACK, false)
             register(KVKeys.TMDB_ENABLE, false)
             register(KVKeys.WEBDAV_AUTO_CLEAN, KVKeys.WEBDAV_AUTO_CLEAN_DEFAULT)
+            register(KVKeys.BACKUP_SECTIONS, "")
 
             register(KVKeys.LIQUID_GLASS_BLUR, 0f)
             register(KVKeys.LIQUID_GLASS_DISTORTION, 0f)

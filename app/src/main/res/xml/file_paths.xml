@@ -3,6 +3,9 @@
     <cache-path
         name="vod_cache_path"
         path="." />
+    <external-files-path
+        name="backup_files_path"
+        path="backups/" />
     <external-path
         name="vod_external_path"
         path="." />

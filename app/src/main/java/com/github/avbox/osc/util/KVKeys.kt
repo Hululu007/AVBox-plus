@@ -131,6 +131,9 @@ object KVKeys {
     const val TMDB_API_BASE_DEFAULT = "https://api.tmdb.org"
     const val TMDB_IMAGE_BASE_DEFAULT = "https://images.tmdb.org/t/p"
 
+    /** 选择性备份的内容选择，逗号分隔的分类 id。 */
+    const val BACKUP_SECTIONS = "backup_sections"
+
     /** WebDAV 备份相关键统一前缀，整包备份时整体排除，避免恢复覆盖当前设备的凭据。 */
     const val WEBDAV_PREFIX = "webdav_"
     const val WEBDAV_URL = "webdav_url"

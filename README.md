@@ -1,8 +1,11 @@
 > **本仓库为个人 fork**
 >
-> - 来源：[XiaochangXu/AVBox](https://github.com/XiaochangXu/AVBox)（上游已归档，不再更新）
+> - 来源：[XiaochangXu/AVBox](https://github.com/XiaochangXu/AVBox)（上游 `main` 停在 `a6da734`；
+>   2026-12-04 发布了 1.4.1 的 APK，但其界面重构代码未推送到 GitHub，无法同步）
 > - 基线：commit `a6da734`（tag `v1.4.0`，含此前的 547 个提交历史）
+> - 改动清单：[CHANGELOG.md](CHANGELOG.md)
 > - 下载：[Releases](https://github.com/ztff/AVBox/releases)（当前 v1.3.2，独立签名，可与官方版并存安装）
+> - **本项目已冻结在 v1.3.2，不再跟进上游、不再发版**
 > - 本仓库的改动由 fork 维护者自行承担，与原作者无关；上游修复不会自动同步到此
 > - 许可：AGPL-3.0，二次分发或以网络服务形式提供时，需按同一许可证公开修改后的源代码
 
